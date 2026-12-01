@@ -13,13 +13,13 @@ Java 1.7 or later.
 <dependency>
     <groupId>com.siftscience</groupId>
     <artifactId>sift-java</artifactId>
-    <version>3.23.0</version>
+    <version>3.24.0</version>
 </dependency>
 ```
 ### Gradle
 ```
 dependencies {
-    compile 'com.siftscience:sift-java:3.23.0'
+    compile 'com.siftscience:sift-java:3.24.0'
 }
 ```
 ### Other
@@ -335,8 +335,6 @@ DecisionStatusRequest request = client.buildRequest(new DecisionStatusFieldSet()
 
 ### Global Profile API
 
-[API Docs](https://sift.com/developers/docs/java/global-profile-api)
-
 The Global Profile API returns cross-tenant identity, decision, chargeback, order, transaction and
 location signals for a user, either by Sift user id or by looking the user up by email (and
 optionally phone). The API key must have the `GLOBAL_PROFILE_API` permission. This is a
@@ -396,8 +394,9 @@ user. Do not call it for data you do not want recorded.
 
 Both methods return the same body. If `profile_summary.identity_found` is `false`, `identity_age`,
 `user_decisions`, `chargebacks`, `orders`, `transactions` and `locations` are `null`. Failures are
-thrown as the SDK's usual exceptions, with the response (`status`, `error_message`, `error_code`)
-available via `getSiftResponse()`.
+thrown as the SDK's usual exceptions (status 51 `InvalidApiKeyException`, 52/53
+`InvalidFieldException`, 55 `MissingFieldException`, -4/-1 `ServerException`), with the response
+(`status`, `error_message`, `error_code`) available via `getSiftResponse()`.
 
 | status | error_code | Meaning |
 |---|---|---|
