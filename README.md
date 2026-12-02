@@ -335,6 +335,8 @@ DecisionStatusRequest request = client.buildRequest(new DecisionStatusFieldSet()
 
 ### Global Profile API
 
+[API Docs](https://sift.com/developers/docs/java/global-profile-api)
+
 The Global Profile API returns cross-tenant identity, decision, chargeback, order, transaction and
 location signals for a user, either by Sift user id or by looking the user up by email (and
 optionally phone). The API key must have the `GLOBAL_PROFILE_API` permission. This is a
