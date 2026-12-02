@@ -47,4 +47,14 @@ public class EventResponse extends SiftResponse<EventResponseBody> {
         List<WorkflowStatus> workflowStatuses = getWorkflowStatuses();
         return workflowStatuses != null ? workflowStatuses.get(i) : null;
     }
+
+    public Map<String, String> getSignals() {
+        com.siftscience.model.ScoreResponse scoreResponse = getBody().getScoreResponse();
+        return scoreResponse != null ? scoreResponse.getSignals() : null;
+    }
+
+    public Map<String, String> getSignalErrors() {
+        com.siftscience.model.ScoreResponse scoreResponse = getBody().getScoreResponse();
+        return scoreResponse != null ? scoreResponse.getSignalErrors() : null;
+    }
 }

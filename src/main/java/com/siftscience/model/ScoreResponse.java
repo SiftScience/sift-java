@@ -13,6 +13,10 @@ public class ScoreResponse {
     @Expose @SerializedName("scores") private Map<String, AbuseScore> scores;
     @Expose @SerializedName("latest_labels") private Map<String, Label> latestLabels;
     @Expose @SerializedName("workflow_statuses") private List<WorkflowStatus> workflowStatuses;
+    // Alias -> value. Values are strings (or null when the feature is absent for the event).
+    @Expose @SerializedName("signals") private Map<String, String> signals;
+    // Alias -> error string (e.g. INVALID_SIGNAL, NOT_SUPPORTED_FOR_PRODUCT); not a closed set.
+    @Expose @SerializedName("signal_errors") private Map<String, String> signalErrors;
 
     public String getUserId() {
         return userId;
@@ -70,5 +74,23 @@ public class ScoreResponse {
 
     public WorkflowStatus getWorkflowStatus(int i) {
         return workflowStatuses.get(i);
+    }
+
+    public Map<String, String> getSignals() {
+        return signals;
+    }
+
+    public ScoreResponse setSignals(Map<String, String> signals) {
+        this.signals = signals;
+        return this;
+    }
+
+    public Map<String, String> getSignalErrors() {
+        return signalErrors;
+    }
+
+    public ScoreResponse setSignalErrors(Map<String, String> signalErrors) {
+        this.signalErrors = signalErrors;
+        return this;
     }
 }
