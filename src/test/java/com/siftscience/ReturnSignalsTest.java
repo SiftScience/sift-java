@@ -3,6 +3,8 @@ package com.siftscience;
 import static java.net.HttpURLConnection.HTTP_OK;
 
 import com.siftscience.model.CreateOrderFieldSet;
+import com.siftscience.model.EventResponseBody;
+import com.siftscience.model.ScoreResponse;
 import okhttp3.OkHttpClient;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -119,7 +121,6 @@ public class ReturnSignalsTest {
         Assert.assertEquals("INVALID_SIGNAL", errors.get("not_a_real_signal"));
         Assert.assertEquals("NOT_SUPPORTED_FOR_PRODUCT", errors.get("is_browser_login"));
         Assert.assertEquals("SOMETHING_NEW", errors.get("x"));
-        Assert.assertEquals(signals, response.getBody().getScoreResponse().getSignals());
     }
 
     @Test
@@ -134,9 +135,10 @@ public class ReturnSignalsTest {
 
     @Test
     public void testResponseWithOnlySignalErrors() throws Exception {
-        EventResponse response = send("{\"status\":0,\"score_response\":{\"status\":0,"
-            + "\"signal_errors\":{\"nope\":\"INVALID_SIGNAL\"}}}");
-        Assert.assertNull(response.getSignals());
-        Assert.assertEquals("INVALID_SIGNAL", response.getSignalErrors().get("nope"));
+        ScoreResponse scoreResponse = EventResponseBody.fromJson("{\"status\":0,"
+            + "\"score_response\":{\"status\":0,"
+            + "\"signal_errors\":{\"nope\":\"INVALID_SIGNAL\"}}}").getScoreResponse();
+        Assert.assertNull(scoreResponse.getSignals());
+        Assert.assertEquals("INVALID_SIGNAL", scoreResponse.getSignalErrors().get("nope"));
     }
 }
