@@ -146,8 +146,7 @@ Map<String, Double> percentiles = siftResponse.getAbuseScore("payment_abuse").ge
 To return signals in the response of an event request, pass signal aliases to
 `EventRequest#withSignals`. Signals are only returned on a synchronous response, so you must
 also request one (`withScores` or `withWorkflowStatus`); `withSignals` does not enable it.
-The server accepts at most 15 aliases per request. The list of aliases is maintained by Sift;
-see Sift's Events API documentation.
+The list of aliases is maintained by Sift; see Sift's Events API documentation.
 
 ```java
 EventRequest createOrderRequest = client.buildRequest(createOrderFieldSet)

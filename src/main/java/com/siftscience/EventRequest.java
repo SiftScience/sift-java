@@ -86,8 +86,7 @@ public class EventRequest extends SiftRequest<EventResponse> {
      *
      * <p>Signals are only returned on a synchronous response, so this must be combined with
      * {@link #withScores(String...)} or {@link #withWorkflowStatus()}; it does not enable either.
-     * Null, blank and duplicate aliases are dropped and aliases are trimmed. The server limits
-     * a request to 15 aliases; no limit or alias validation is applied here.
+     * Null, blank and duplicate aliases are dropped and aliases are trimmed.
      */
     public EventRequest withSignals(String... signals) {
         Set<String> cleaned = new LinkedHashSet<>();
