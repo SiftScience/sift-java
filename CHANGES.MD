@@ -1,9 +1,3 @@
-3.25.0 (2026-12-02)
-=================
-- Added support for `return_signals` on Events API requests via `EventRequest#withSignals`, and
-  the `signals` and `signal_errors` fields on the score response (`EventResponse#getSignals`,
-  `EventResponse#getSignalErrors`)
-
 3.24.0 (2026-12-01)
 =================
 - Added support for the Global Profile API: `GlobalProfileFieldSet` / `GlobalProfileRequest` for
@@ -11,6 +5,9 @@
   `GlobalProfileLookupFieldSet` / `GlobalProfileLookupRequest` for
   `POST /v3/accounts/{accountId}/global_profile/lookup`
 - Global Profile lookup requires `email`; an optional `phone` must be in E.164 format
+- Added support for `return_signals` on Events API requests via `EventRequest#withSignals`, and
+  the `signals` and `signal_errors` fields on the score response (`EventResponse#getSignals`,
+  `EventResponse#getSignalErrors`)
 
 3.23.0 (2026-08-20)
 =================
