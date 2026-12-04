@@ -141,6 +141,29 @@ Map<String, Double> percentiles = siftResponse.getAbuseScore("payment_abuse").ge
 ```
 
 
+#### Return Signals
+
+To return signals in the response of an event request, pass signal aliases to
+`EventRequest#withSignals`. Signals are only returned on a synchronous response, so you must
+also request one (`withScores` or `withWorkflowStatus`); `withSignals` does not enable it.
+The list of aliases is maintained by Sift; see Sift's Events API documentation.
+
+```java
+EventRequest createOrderRequest = client.buildRequest(createOrderFieldSet)
+        .withScores("payment_abuse")
+        .withSignals("country", "ip_network", "account_age_days");
+
+EventResponse response = createOrderRequest.send();
+
+// Values are strings (even for numeric signals) and may be null.
+Map<String, String> signals = response.getSignals();
+String country = signals.get("country");
+// Per-alias failures (e.g. INVALID_SIGNAL) do not fail the request.
+Map<String, String> signalErrors = response.getSignalErrors();
+```
+
+Both maps are `null` when no signals were requested.
+
 #### Score API
 
 [API Docs](https://sift.com/developers/docs/java/score-api/score-api)

@@ -1,6 +1,7 @@
 package com.siftscience;
 
 import com.siftscience.model.*;
+import com.siftscience.model.ScoreResponse;
 import okhttp3.Response;
 
 import java.io.IOException;
@@ -28,23 +29,33 @@ public class EventResponse extends SiftResponse<EventResponseBody> {
     }
 
     public Map<String, AbuseScore> getAbuseScores() {
-        com.siftscience.model.ScoreResponse scoreResponse = getBody().getScoreResponse();
+        ScoreResponse scoreResponse = getBody().getScoreResponse();
         return scoreResponse != null ? scoreResponse.getScores() : null;
     }
 
     public AbuseScore getAbuseScore(String abuseType) {
-        com.siftscience.model.ScoreResponse scoreResponse = getBody().getScoreResponse();
+        ScoreResponse scoreResponse = getBody().getScoreResponse();
         return scoreResponse != null && scoreResponse.getScores() != null ?
                 scoreResponse.getScores().get(abuseType) : null;
     }
 
     public List<WorkflowStatus> getWorkflowStatuses() {
-        com.siftscience.model.ScoreResponse scoreResponse = getBody().getScoreResponse();
+        ScoreResponse scoreResponse = getBody().getScoreResponse();
         return scoreResponse != null ? scoreResponse.getWorkflowStatuses() : null;
     }
 
     public WorkflowStatus getWorkflowStatus(int i) {
         List<WorkflowStatus> workflowStatuses = getWorkflowStatuses();
         return workflowStatuses != null ? workflowStatuses.get(i) : null;
+    }
+
+    public Map<String, String> getSignals() {
+        ScoreResponse scoreResponse = getBody().getScoreResponse();
+        return scoreResponse != null ? scoreResponse.getSignals() : null;
+    }
+
+    public Map<String, String> getSignalErrors() {
+        ScoreResponse scoreResponse = getBody().getScoreResponse();
+        return scoreResponse != null ? scoreResponse.getSignalErrors() : null;
     }
 }
