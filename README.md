@@ -13,13 +13,13 @@ Java 1.7 or later.
 <dependency>
     <groupId>com.siftscience</groupId>
     <artifactId>sift-java</artifactId>
-    <version>3.23.0</version>
+    <version>3.24.0</version>
 </dependency>
 ```
 ### Gradle
 ```
 dependencies {
-    compile 'com.siftscience:sift-java:3.23.0'
+    compile 'com.siftscience:sift-java:3.24.0'
 }
 ```
 ### Other
@@ -332,3 +332,80 @@ DecisionStatusRequest request = client.buildRequest(new DecisionStatusFieldSet()
         .setUserId("a_user_id")
         .setEntityId("a_content_id"));
 ```
+
+### Global Profile API
+
+[API Docs](https://sift.com/developers/docs/java/global-profile-api)
+
+The Global Profile API returns cross-tenant identity, decision, chargeback, order, transaction and
+location signals for a user, either by Sift user id or by looking the user up by email (and
+optionally phone). The API key must have the `GLOBAL_PROFILE_API` permission. This is a
+server-side API: never use the key in client-side or mobile code.
+
+#### Get a user's global profile
+
+`GET /v3/accounts/{accountId}/global_profile/users/{userId}`
+
+```java
+GlobalProfileRequest request = client.buildRequest(new GlobalProfileFieldSet()
+        .setUserId("a_user_id")
+        .setGlobalOnly(true)        // optional
+        .setIncludeOwnData(false)); // optional
+
+GlobalProfileResponse response = request.send();
+response.getBody().getProfileSummary().getIdentityFound();
+```
+
+- `userId` (required): must not be null or blank, otherwise a `MissingFieldException` is thrown
+  before any request is sent.
+- `globalOnly` (optional, server default `false`): if `true`, excludes the requesting tenant's own
+  network connections from the response.
+- `includeOwnData` (optional, server default `true`): if `false`, the user's own feature values are
+  not included.
+
+The query parameters are only sent when set.
+
+#### Look up a global profile by email and phone
+
+`POST /v3/accounts/{accountId}/global_profile/lookup`
+
+```java
+GlobalProfileLookupRequest request = client.buildRequest(new GlobalProfileLookupFieldSet()
+        .setEmail("jane.doe@example.com")
+        .setPhone("+14806918794")   // optional
+        .setGlobalOnly(true));      // optional
+
+GlobalProfileLookupResponse response = request.send();
+```
+
+- `email` (required): trimmed; must be non-empty and at most 320 characters. A request with only
+  a phone is invalid.
+- `phone` (optional): must be in E.164 format, a leading `+` followed by the country code and number
+  (8 to 15 digits in total, first digit 1-9), e.g. `+14806918794`, `+442071838750`,
+  `+61291234567`. Spaces, hyphens, dots and parentheses are stripped and the stripped value is
+  sent. National formats such as `(480) 691-8794` and `001 480 691 8794` are not accepted. The
+  key is omitted from the request body when the phone is absent or blank.
+- `globalOnly` (optional, server default `false`): same meaning as above.
+
+Invalid input raises `MissingFieldException` / `InvalidFieldException` before any request is sent.
+
+**Side effect:** A lookup records the supplied email (and phone) in your Sift account as a synthetic
+user. Do not call it for data you do not want recorded.
+
+#### Response
+
+Both methods return the same body. If `profile_summary.identity_found` is `false`, `identity_age`,
+`user_decisions`, `chargebacks`, `orders`, `transactions` and `locations` are `null`. Failures are
+thrown as the SDK's usual exceptions (status 51 `InvalidApiKeyException`, 52/53
+`InvalidFieldException`, 55 `MissingFieldException`, -4/-1 `ServerException`), with the response
+(`status`, `error_message`, `error_code`) available via `getSiftResponse()`.
+
+| status | error_code | Meaning |
+|---|---|---|
+| 0 | - | success |
+| 51 | INVALID_API_KEY | key malformed or missing |
+| 52 | UNAUTHORIZED | key does not belong to `accountId` |
+| 53 | PERMISSION_DENIED / ENTITLEMENT_REQUIRED | key lacks `GLOBAL_PROFILE_API`, or tenant not entitled |
+| 55 | INVALID_PARAMETER | bad parameter (blank user id, missing email, etc.) |
+| -4 | RATE_LIMIT_EXCEEDED | per-account limit; retry with backoff |
+| -1 | SERVER_ERROR | unexpected error |

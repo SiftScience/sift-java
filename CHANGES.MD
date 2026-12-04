@@ -1,3 +1,11 @@
+3.24.0 (2026-12-01)
+=================
+- Added support for the Global Profile API: `GlobalProfileFieldSet` / `GlobalProfileRequest` for
+  `GET /v3/accounts/{accountId}/global_profile/users/{userId}`, and
+  `GlobalProfileLookupFieldSet` / `GlobalProfileLookupRequest` for
+  `POST /v3/accounts/{accountId}/global_profile/lookup`
+- Global Profile lookup requires `email`; an optional `phone` must be in E.164 format
+
 3.23.0 (2026-08-20)
 =================
 - Added support for `$nationality`, `$year_of_birth` fields to `$create_account`, `$update_account` events
