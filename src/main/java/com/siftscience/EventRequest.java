@@ -3,7 +3,9 @@ package com.siftscience;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
@@ -16,6 +18,8 @@ import okhttp3.Response;
 public class EventRequest extends SiftRequest<EventResponse> {
     // The abuse types to return synchronous scores for.
     private List<String> abuseTypes;
+    // The signal aliases to return; cleaned (trimmed, deduplicated) by withSignals.
+    private List<String> returnSignals;
     private boolean isWorkflowStatus = false;
     private boolean forceWorkflowRun = false;
     private boolean isReturnRouteInfo = false;
@@ -65,11 +69,35 @@ public class EventRequest extends SiftRequest<EventResponse> {
         if (abuseTypes != null && !abuseTypes.isEmpty()) {
             builder.addQueryParameter("abuse_types", StringUtils.joinWithComma(abuseTypes));
         }
+        if (returnSignals != null && !returnSignals.isEmpty()) {
+            builder.addQueryParameter("return_signals", StringUtils.joinWithComma(returnSignals));
+        }
         return builder.build();
     }
 
     public EventRequest withScores(String... abuseTypes) {
         this.abuseTypes = Arrays.asList(abuseTypes);
+        return this;
+    }
+
+    /**
+     * Requests the given signal aliases in the response ({@code return_signals}).
+     * Returned in {@code ScoreResponse#getSignals()} and {@code ScoreResponse#getSignalErrors()}.
+     *
+     * <p>Signals are only returned on a synchronous response, so this must be combined with
+     * {@link #withScores(String...)} or {@link #withWorkflowStatus()}; it does not enable either.
+     * Null, blank and duplicate aliases are dropped and aliases are trimmed.
+     */
+    public EventRequest withSignals(String... signals) {
+        Set<String> cleaned = new LinkedHashSet<>();
+        if (signals != null) {
+            for (String signal : signals) {
+                if (signal != null && !signal.trim().isEmpty()) {
+                    cleaned.add(signal.trim());
+                }
+            }
+        }
+        this.returnSignals = new ArrayList<>(cleaned);
         return this;
     }
 
